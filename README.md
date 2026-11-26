@@ -82,6 +82,10 @@ A nonempty environment value takes precedence.
 export GIT_AI_ASSISTED_BY=false
 ```
 
+Set `GIT_AI_WRAP_SUMMARY=true` to keep the subject line visible and fold the
+generated message and `Assisted-by` trailer into a collapsible `<details>`
+"AI Summary" block. It is off by default.
+
 ## Get started
 
 1. Stage your changes: `git add ...`

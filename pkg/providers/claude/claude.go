@@ -192,7 +192,7 @@ func Generate(ctx context.Context, reg *providers.Registry, opts providers.Optio
 		}
 
 		msg := commit.WrapMessage(text, commit.BodyLineWidth)
-		return appendUsageComment(msg, result, time.Since(startTime), budgetUSD, opts.NoAssistedBy), nil
+		return appendUsageComment(msg, result, time.Since(startTime), budgetUSD, opts.NoAssistedBy, opts.WrapSummary), nil
 	}
 
 	return "", errors.New("claude: exhausted retry attempts")
@@ -441,7 +441,7 @@ func cmdString(cmd *exec.Cmd, stdinText string) string {
 	return providers.FormatCommand(cmd.Path, cmd.Args[1:]) + "\n# stdin: " + s + suffix
 }
 
-func appendUsageComment(message string, cr claudeResult, elapsed time.Duration, budgetUSD float64, noAssistedBy bool) string {
+func appendUsageComment(message string, cr claudeResult, elapsed time.Duration, budgetUSD float64, noAssistedBy, wrapSummary bool) string {
 	if cr.SessionID == "" && cr.TotalCostUSD == 0 {
 		return message
 	}
@@ -455,7 +455,7 @@ func appendUsageComment(message string, cr claudeResult, elapsed time.Duration, 
 	}
 
 	var b strings.Builder
-	b.WriteString(providers.WrapAISummary(message, "Claude", model, noAssistedBy))
+	b.WriteString(providers.FormatAISummary(message, "Claude", model, noAssistedBy, wrapSummary))
 
 	b.WriteString("\n\n# cost=$")
 	b.WriteString(fmt.Sprintf("%.4f", cr.TotalCostUSD))

@@ -69,6 +69,8 @@ Environment:
   GIT_AI_BUDGET:     maximum spend in USD per run (default: 1.0).
   GIT_AI_ASSISTED_BY: set to "false" to omit the Assisted-by trailer (default:
                       "true"). Also read from .agentrc; environment takes precedence.
+  GIT_AI_WRAP_SUMMARY: set to "true" to fold the generated message and trailer
+                       into a collapsible <details> "AI Summary" block.
 
 Interactive mode:
   git ai -i (or --interactive) prompts for the backend (among those found in
@@ -266,6 +268,7 @@ func main() {
 
 	noCC := strings.EqualFold(strings.TrimSpace(os.Getenv("GIT_AI_NO_CC")), "true") || rc.NoCC
 	noSession := strings.EqualFold(strings.TrimSpace(os.Getenv("GIT_AI_NO_SESSION")), "true") || rc.NoSession
+	wrapSummary := strings.EqualFold(strings.TrimSpace(os.Getenv("GIT_AI_WRAP_SUMMARY")), "true")
 
 	var budget float64
 	if v, err := strconv.ParseFloat(strings.TrimSpace(os.Getenv("GIT_AI_BUDGET")), 64); err == nil && v > 0 {
@@ -284,6 +287,7 @@ func main() {
 		ShowSpinner:  !noSpinner,
 		NoCC:         noCC,
 		NoAssistedBy: !assistedByEnabled(rc),
+		WrapSummary:  wrapSummary,
 		DryRun:       dryRun,
 		Budget:       budget,
 	})

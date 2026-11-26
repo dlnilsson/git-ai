@@ -21,6 +21,16 @@ func AssistedByTrailer(agentName, model string, noAssistedBy bool) string {
 	return b.String()
 }
 
+// FormatAISummary appends the Assisted-by trailer to message, or, when wrap
+// is set, folds the generated text into a collapsible block via
+// WrapAISummary.
+func FormatAISummary(message, agentName, model string, noAssistedBy, wrap bool) string {
+	if wrap {
+		return WrapAISummary(message, agentName, model, noAssistedBy)
+	}
+	return message + AssistedByTrailer(agentName, model, noAssistedBy)
+}
+
 // WrapAISummary keeps the subject line as-is and wraps the subject, the
 // generated body and the Assisted-by trailer in a collapsible <details>
 // block, leaving room for hand-written notes after it. A message without a
@@ -70,6 +80,7 @@ type Options struct {
 	ShowSpinner  bool
 	NoCC         bool
 	NoAssistedBy bool
+	WrapSummary  bool
 	DryRun       bool
 	Budget       float64 // max spend in USD; 0 means use backend default
 }

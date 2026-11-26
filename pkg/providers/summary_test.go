@@ -40,3 +40,35 @@ func TestWrapAISummary(t *testing.T) {
 		})
 	}
 }
+
+func TestFormatAISummary(t *testing.T) {
+	const message = "feat: add thing\n\nWhy it matters."
+	tests := []struct {
+		name         string
+		noAssistedBy bool
+		wrap         bool
+		want         string
+	}{
+		{
+			name: "plain with trailer",
+			want: "feat: add thing\n\nWhy it matters.\n\nAssisted-by: Claude:opus",
+		},
+		{
+			name:         "plain without trailer",
+			noAssistedBy: true,
+			want:         "feat: add thing\n\nWhy it matters.",
+		},
+		{
+			name: "wrapped",
+			wrap: true,
+			want: WrapAISummary(message, "Claude", "opus", false),
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got := FormatAISummary(message, "Claude", "opus", tt.noAssistedBy, tt.wrap); got != tt.want {
+				t.Fatalf("FormatAISummary() = %q, want %q", got, tt.want)
+			}
+		})
+	}
+}
