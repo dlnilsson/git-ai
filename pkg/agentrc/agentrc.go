@@ -18,6 +18,7 @@ type Config struct {
 	NoSession  bool
 	AssistedBy *bool   // nil means unset
 	Budget     float64 // GIT_AI_BUDGET — max spend in USD (0 means unset)
+	Prefix     string  // GIT_AI_PREFIX — subject prefix template, e.g. [ZT-0]
 }
 
 // FindAndLoad looks for .agentrc first in the current worktree root, then
@@ -71,6 +72,9 @@ func Load(path string) Config {
 				value := strings.TrimSpace(after) == "true"
 				cfg.AssistedBy = &value
 			}
+		}
+		if after, ok := cutEnvValue(line, "GIT_AI_PREFIX"); ok {
+			cfg.Prefix = strings.TrimSpace(after)
 		}
 		if after, ok := cutEnvValue(line, "GIT_AI_BUDGET"); ok {
 			if v, err := strconv.ParseFloat(strings.TrimSpace(after), 64); err == nil && v > 0 {

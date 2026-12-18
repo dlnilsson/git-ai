@@ -86,6 +86,15 @@ Set `GIT_AI_WRAP_SUMMARY=true` to keep the subject line visible and fold the
 generated message and `Assisted-by` trailer into a collapsible `<details>`
 "AI Summary" block. It is off by default.
 
+Set `GIT_AI_PREFIX` to prepend a ticket prefix to the subject line. The ticket
+number comes from the current branch name; the template is used unchanged when
+the branch has no matching ticket. Also read from `.agentrc`.
+
+```bash
+# In .agentrc — branch ZT-36333-patch-1 gives "[ZT-36333] feat: ..."
+export GIT_AI_PREFIX='[ZT-0]'
+```
+
 ## Get started
 
 1. Stage your changes: `git add ...`

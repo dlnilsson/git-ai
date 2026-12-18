@@ -14,6 +14,7 @@ import (
 	"syscall"
 
 	"github.com/dlnilsson/git-cc-ai/pkg/agentrc"
+	"github.com/dlnilsson/git-cc-ai/pkg/commit"
 	"github.com/dlnilsson/git-cc-ai/pkg/git"
 	"github.com/dlnilsson/git-cc-ai/pkg/providers"
 	"github.com/dlnilsson/git-cc-ai/pkg/providers/claude"
@@ -71,6 +72,10 @@ Environment:
                       "true"). Also read from .agentrc; environment takes precedence.
   GIT_AI_WRAP_SUMMARY: set to "true" to fold the generated message and trailer
                        into a collapsible <details> "AI Summary" block.
+  GIT_AI_PREFIX:  subject prefix template such as "[ZT-0]". The ticket number
+                  is taken from the current branch (ZT-36333-patch-1 gives
+                  "[ZT-36333]"); the template is used as-is if none matches.
+                  Also read from .agentrc; environment takes precedence.
 
 Interactive mode:
   git ai -i (or --interactive) prompts for the backend (among those found in
@@ -300,5 +305,21 @@ func main() {
 		fmt.Print("\n\n# something went wrong\n")
 		return
 	}
-	fmt.Print(strings.TrimSpace(message))
+	message = strings.TrimSpace(message)
+	if !dryRun {
+		message = commit.ApplyPrefix(message, subjectPrefix(rc))
+	}
+	fmt.Print(message)
+}
+
+func subjectPrefix(rc agentrc.Config) string {
+	template := strings.TrimSpace(os.Getenv("GIT_AI_PREFIX"))
+	if template == "" {
+		template = rc.Prefix
+	}
+	if template == "" {
+		return ""
+	}
+	branch, _ := git.CurrentBranch()
+	return commit.ResolvePrefix(template, branch)
 }

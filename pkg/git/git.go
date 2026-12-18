@@ -66,6 +66,17 @@ func CommonRoot() (string, error) {
 	return filepath.Dir(strings.TrimSpace(string(out))), nil
 }
 
+// CurrentBranch returns the current branch name, or "" when HEAD is detached.
+func CurrentBranch() (string, error) {
+	cmd := gitCmd("branch", "--show-current")
+	cmd.Stderr = io.Discard
+	out, err := cmd.Output()
+	if err != nil {
+		return "", ErrNotGitDir
+	}
+	return strings.TrimSpace(string(out)), nil
+}
+
 // HasStaged reports whether the index has changes staged for commit.
 func HasStaged() (bool, error) {
 	if err := checkGitDir(); err != nil {

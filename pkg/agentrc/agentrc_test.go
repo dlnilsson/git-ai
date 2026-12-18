@@ -70,6 +70,7 @@ GIT_AI_NO_CC="true"
 GIT_AI_NO_SESSION="true"
 GIT_AI_ASSISTED_BY="false"
 GIT_AI_BUDGET="0.5"
+GIT_AI_PREFIX="[ZT-0]"
 `
 	var (
 		disabled = false
@@ -81,6 +82,7 @@ GIT_AI_BUDGET="0.5"
 			NoSession:  true,
 			AssistedBy: &disabled,
 			Budget:     0.5,
+			Prefix:     "[ZT-0]",
 		}
 		tests = []struct {
 			name  string
