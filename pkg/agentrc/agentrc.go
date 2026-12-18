@@ -22,10 +22,15 @@ type Config struct {
 }
 
 // FindAndLoad looks for .agentrc first in the current worktree root, then
-// falls back to the main repository root. Returns a zero Config if neither
-// location has a .agentrc or if the working directory is not inside a git
-// repository.
+// falls back to the main repository root. Inside a submodule only the
+// outermost superproject's .agentrc is used; child files are ignored.
+// Returns a zero Config if no .agentrc is found or if the working directory
+// is not inside a git repository.
 func FindAndLoad() Config {
+	if root := git.SuperRoot(); root != "" {
+		return Load(filepath.Join(root, ".agentrc"))
+	}
+
 	// Try the current worktree root first.
 	if root, err := git.TopLevel(); err == nil {
 		if cfg := Load(filepath.Join(root, ".agentrc")); cfg != (Config{}) {

@@ -2,6 +2,7 @@ package agentrc
 
 import (
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -106,5 +107,49 @@ GIT_AI_PREFIX="[ZT-0]"
 				t.Fatalf("Load() = %+v, want %+v", got, want)
 			}
 		})
+	}
+}
+
+func TestFindAndLoadUsesTopLevelSuperproject(t *testing.T) {
+	var (
+		base = t.TempDir()
+		top  = filepath.Join(base, "top")
+		mid  = filepath.Join(base, "mid")
+		leaf = filepath.Join(base, "leaf")
+		git  = func(dir string, args ...string) {
+			t.Helper()
+			cmd := exec.Command("git", append([]string{"-c", "protocol.file.allow=always"}, args...)...)
+			cmd.Dir = dir
+			cmd.Env = append(os.Environ(), "GIT_AUTHOR_NAME=t", "GIT_AUTHOR_EMAIL=t@t", "GIT_COMMITTER_NAME=t", "GIT_COMMITTER_EMAIL=t@t")
+			if out, err := cmd.CombinedOutput(); err != nil {
+				t.Fatalf("git %v: %v\n%s", args, err, out)
+			}
+		}
+		write = func(dir, backend string) {
+			t.Helper()
+			if err := os.WriteFile(filepath.Join(dir, ".agentrc"), []byte("GIT_AI_BACKEND="+backend+"\n"), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+	)
+	for _, d := range []string{top, mid, leaf} {
+		if err := os.Mkdir(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		git(d, "init", "-q")
+		write(d, filepath.Base(d))
+		git(d, "add", "-f", ".agentrc")
+		git(d, "commit", "-q", "-m", "init")
+	}
+	git(mid, "submodule", "add", "-q", leaf, "leaf")
+	git(mid, "commit", "-q", "-m", "sub")
+	git(top, "submodule", "add", "-q", mid, "mid")
+	git(top, "submodule", "update", "-q", "--init", "--recursive")
+
+	for _, dir := range []string{top, filepath.Join(top, "mid"), filepath.Join(top, "mid", "leaf")} {
+		t.Chdir(dir)
+		if got := FindAndLoad().Backend; got != "top" {
+			t.Fatalf("in %s: Backend = %q, want %q", dir, got, "top")
+		}
 	}
 }

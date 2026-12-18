@@ -66,6 +66,26 @@ func CommonRoot() (string, error) {
 	return filepath.Dir(strings.TrimSpace(string(out))), nil
 }
 
+// SuperRoot returns the working tree root of the outermost superproject when
+// the current repository is a submodule (following nested submodules up), or
+// "" when it is not a submodule.
+func SuperRoot() string {
+	var root string
+	for {
+		cmd := gitCmd("rev-parse", "--show-superproject-working-tree")
+		if root != "" {
+			cmd.Dir = root
+		}
+		cmd.Stderr = io.Discard
+		out, err := cmd.Output()
+		next := strings.TrimSpace(string(out))
+		if err != nil || next == "" {
+			return root
+		}
+		root = next
+	}
+}
+
 // CurrentBranch returns the current branch name, or "" when HEAD is detached.
 func CurrentBranch() (string, error) {
 	cmd := gitCmd("branch", "--show-current")
